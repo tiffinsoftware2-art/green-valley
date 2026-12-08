@@ -1,4 +1,5 @@
 import express from "express";
+import { syncAdminFromEnv } from "./auth";
 import { FRONTEND_URL, HOST, IS_PROD, PORT, authSecret } from "./config";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
@@ -7,6 +8,7 @@ import { portalRoutes } from "./routes/portal";
 import { publicRoutes } from "./routes/public";
 
 authSecret(); // create data/.auth-secret now (if needed) instead of on the first login
+await syncAdminFromEnv(); // ADMIN_EMAIL / ADMIN_PASSWORD from the server's .env, if set
 
 const app = express();
 app.disable("x-powered-by");

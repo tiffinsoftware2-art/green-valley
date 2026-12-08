@@ -129,6 +129,34 @@ export async function createFirstAdmin(name: string, email: string, password: st
   return row as User;
 }
 
+// ---- admin account from the server's settings (ADMIN_EMAIL / ADMIN_PASSWORD in backend/.env) ----
+/**
+ * If ADMIN_EMAIL and ADMIN_PASSWORD are set, make sure that account exists, is an enabled admin and uses that password.
+ * Runs at every start, so the server's .env is the source of truth: a password changed in the app is put back on the
+ * next restart or deploy. The values live only on the server, never in the code.
+ */
+export async function syncAdminFromEnv() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) return;
+  if (password.length < 8) {
+    console.warn("[backend] ADMIN_PASSWORD is shorter than 8 characters; admin account left unchanged.");
+    return;
+  }
+
+  let id: string;
+  const existing = await db.find("users", { email });
+  if (existing) {
+    id = existing.id;
+    await db.update("users", id, { role: "admin", active: true, must_change_password: false });
+  } else {
+    const name = process.env.ADMIN_NAME?.trim() || "Admin";
+    id = (await db.insert("users", { email, name, mobile: null, role: "admin", active: true, must_change_password: false })).id;
+  }
+  await setPassword(id, password);
+  console.log(`[backend] admin account ${email} set from ADMIN_EMAIL / ADMIN_PASSWORD`);
+}
+
 export async function seedDemoData() {
   const inv = await db.insert("users", {
     email: "demo@example.com", name: "Demo Investor", mobile: "01700000000", role: "investor", active: true, must_change_password: false,
