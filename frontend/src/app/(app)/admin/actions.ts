@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { callForm, callQuiet, fields, type FormState } from "@/lib/actions";
 import { site } from "@/data/content";
@@ -79,6 +80,38 @@ export async function uploadDocument(_p: FormState, fd: FormData): Promise<FormS
 export async function deleteDocument(fd: FormData) {
   await callQuiet(`/api/admin/documents/${id(fd)}`, "DELETE");
   revalidatePath("/admin/documents"); revalidatePath("/portal/reports"); revalidatePath("/portal/documents");
+}
+
+// ---- cattle tracking (animals: admin; records: staff + admin) ----
+const cattlePaths = (cid: string) => ["/admin/cattle", `/admin/cattle/${cid}`, "/portal", "/portal/cattle"];
+const RECORD_KINDS = new Set(["weights", "logs", "health", "photos"]);
+
+export async function createCattle(_p: FormState, fd: FormData): Promise<FormState> {
+  return run(() => api("/api/admin/cattle", { json: fields(fd) }), ["/admin/cattle"]);
+}
+export async function updateCattle(_p: FormState, fd: FormData): Promise<FormState> {
+  return run(() => api(`/api/admin/cattle/${id(fd)}`, { method: "PATCH", json: fields(fd) }), cattlePaths(id(fd)));
+}
+export async function deleteCattle(fd: FormData) {
+  await callQuiet(`/api/admin/cattle/${id(fd)}`, "DELETE");
+  revalidatePath("/admin/cattle"); revalidatePath("/portal/cattle");
+  redirect("/admin/cattle");
+}
+/** Adds a weighing, daily log entry or health record ("kind" = weights | logs | health). */
+export async function addCattleRecord(_p: FormState, fd: FormData): Promise<FormState> {
+  const kind = String(fd.get("kind") ?? "");
+  if (!["weights", "logs", "health"].includes(kind)) return { ok: false, message: "Unknown record type." };
+  return run(() => api(`/api/admin/cattle/${id(fd)}/${kind}`, { json: fields(fd) }), cattlePaths(id(fd)));
+}
+export async function uploadCattlePhoto(_p: FormState, fd: FormData): Promise<FormState> {
+  return run(() => api(`/api/admin/cattle/${id(fd)}/photos`, { form: fd }), cattlePaths(id(fd)));
+}
+/** Deletes one record of an animal ("kind" = weights | logs | health | photos; "record" = its id). */
+export async function deleteCattleRecord(fd: FormData) {
+  const kind = String(fd.get("kind") ?? "");
+  if (!RECORD_KINDS.has(kind)) return;
+  await callQuiet(`/api/admin/cattle/records/${kind}/${encodeURIComponent(String(fd.get("record") ?? ""))}`, "DELETE");
+  for (const p of cattlePaths(id(fd))) revalidatePath(p);
 }
 
 // ---- public video + cameras (admin only) ----

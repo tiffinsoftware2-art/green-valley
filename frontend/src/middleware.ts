@@ -41,6 +41,6 @@ export const config = {
     "/portal/:path*",
     "/admin/:path*",
     // Public site: skip the app's own routes, API, Next internals and any file with an extension.
-    "/((?!api|_next|_vercel|login|setup|files|stream|portal|admin|.*\\..*).*)",
+    "/((?!api|_next|_vercel|login|setup|files|photos|stream|portal|admin|.*\\..*).*)",
   ],
 };

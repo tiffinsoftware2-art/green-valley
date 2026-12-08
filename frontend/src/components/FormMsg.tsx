@@ -1,5 +1,5 @@
 "use client";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import type { FormState } from "@/app/(app)/auth-actions";
 
 // Wraps a server action in a <form>. Uses onSubmit (not the `action` prop) so React does NOT wipe the
@@ -12,10 +12,13 @@ export default function ActionForm({
 }) {
   const [state, act, pending] = useActionState(action, { ok: false, message: "" });
   const [localErr, setLocalErr] = useState("");
+  // Counts successful submits, so the fields clear after every success (even when the message repeats).
+  const [okCount, setOkCount] = useState(0);
+  useEffect(() => { if (state.ok) setOkCount((n) => n + 1); }, [state]);
   return (
     <form
       className={className}
-      key={resetOnOk && state.ok ? state.message : "f"}
+      key={resetOnOk ? okCount : "f"}
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);

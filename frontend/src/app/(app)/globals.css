@@ -93,3 +93,65 @@ a.side-link{display:block}
 /* ActionForm's dark submit button inside compact inline forms (Save, Reset password). */
 .inline-form .btn.dark{width:auto;background:var(--green);border:1px solid var(--green);color:#fff;padding:8px 14px;font-size:12px}
 .inline-form .msg-ok,.inline-form .msg-err{margin:0;flex-basis:100%;font-size:12px}
+/* Admin cattle pages. */
+.form-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.cattle-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;align-items:start}
+.cattle-sections .panel-form{max-width:none;margin-bottom:12px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.photo-grid figure{margin:0;background:#fff;border:1px solid var(--line);padding:8px;font-size:12px}
+.photo-grid img{width:100%;height:110px;object-fit:cover;display:block;margin-bottom:6px;background:#eef1ea}
+.photo-grid figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.stat-row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.stat-row div{background:#fff;border:1px solid var(--line);padding:10px 14px;font-size:12px;color:var(--muted)}
+.stat-row b{display:block;font-size:18px;color:var(--green)}
+/* Investor portal (layout from the TGV investor-portal design). Everything is scoped to .tp so the public
+   site and the admin panel are not affected; class names use a tp- prefix to avoid the site's .hero/.bar/.notice. */
+.tp{min-height:100vh;background:#f5f7f2;color:#23372b;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.tp h1,.tp h2,.tp h3,.tp p{margin:0 0 12px}.tp h1{font-size:30px}.tp h2{font-size:21px}
+.tp small,.tp .tp-muted{color:#65766a}.tp a{color:inherit}
+.tp-header{background:#173e2b;color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tp-header small{display:block;color:#c8d9bc;letter-spacing:2px;font-size:12px}
+.tp .tp-header a{color:#fff}
+.tp-head-right{display:flex;align-items:center;gap:16px;font-size:14px;flex-wrap:wrap}
+.tp-head-right form{margin:0}
+.tp-signout{background:none;border:1px solid #c8d9bc;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+.tp-signout:hover{background:#24583b}
+.tp-main{width:100%;max-width:1250px;margin:0 auto;padding:24px;flex:1}
+.tp-hero{background:#e6eddf;border-radius:16px;padding:24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.tp-hero small{letter-spacing:1px}
+.tp-hero-progress{min-width:240px}
+.tp-tag{display:inline-block;background:#e4efdf;color:#28613a;padding:5px 9px;border-radius:20px;font-size:12px;border:1px solid #cfe0c8}
+.tp-bar{height:10px;background:#d6e1d1;border-radius:10px;overflow:hidden;margin:10px 0}.tp-bar i{display:block;background:#54834b;height:100%}
+.tp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;min-height:44px}
+.tp-tabs a,.tp-btn{display:inline-block;border:1px solid #ccd8c9;border-radius:8px;padding:10px 14px;background:#fff;color:#234c34;cursor:pointer;font:inherit;line-height:1.2}
+.tp .tp-tabs a.active,.tp .tp-btn-solid{background:#24583b;color:#fff;border-color:#24583b}
+.tp-tabs a:hover,.tp-btn:hover{border-color:#24583b}
+.tp-btn-sm{padding:6px 10px;font-size:13px}
+.tp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tp-days{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tp-stack>*+*{margin-top:16px}
+.tp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.tp-stack>.tp-grid{margin-top:16px}
+.tp-card{background:#fff;border:1px solid #dce4d8;border-radius:13px;padding:18px;min-width:0}
+.tp-metric{font-size:27px;font-weight:750;color:#24583b;margin-top:8px}
+.tp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tp-scroll{overflow:auto}
+.tp-table{border-collapse:collapse;width:100%;white-space:nowrap}
+.tp-table td,.tp-table th{text-align:left;padding:12px;border-bottom:1px solid #e5ebe1}
+.tp-table th{font-size:12px;text-transform:uppercase;color:#65766a}
+.tp-notice{background:#fff5db;padding:12px;border-radius:8px;color:#765820}
+.tp-photo{height:150px;background:#edf1e8;border:1px dashed #a8b9a3;border-radius:10px;display:grid;place-items:center;overflow:hidden;color:#65766a;text-align:center}
+.tp-photo img{width:100%;height:100%;object-fit:cover}
+.tp-photo-empty{padding:16px}
+.tp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tp-gallery figure{margin:0}.tp-gallery figcaption{margin-top:6px;font-size:14px}
+.tp-chart{width:100%;max-width:640px;height:auto;display:block;margin:8px 0}
+.tp-chart text{fill:#23372b}
+.tp-label{display:block;margin:8px 0}
+.tp .tp-input,.tp .tp-select{border:1px solid #ccd8c9;background:#fff;color:#234c34;margin:4px 0 0;font:inherit}
+.tp .tp-input{display:block;width:100%;padding:9px;border-radius:7px}
+.tp .tp-select,.tp .tp-date{width:auto;display:inline-block;padding:9px 12px;border-radius:8px;cursor:pointer}
+.tp-footer{text-align:center;padding:24px;color:#65766a;font-size:14px}
+.tp .camera-grid article{border-radius:10px}
+@media(max-width:700px){.tp-main{padding:14px}.tp-two{grid-template-columns:1fr}.tp h1{font-size:24px}.tp-header{padding:14px}.tp-metric{font-size:23px}}
+@media print{.tp-header,.tp-hero,.tp-tabs,.tp-footer,.tp-actions,.tp-label,.tp-days{display:none!important}.tp{background:#fff}.tp-card{border:0;padding:0}}

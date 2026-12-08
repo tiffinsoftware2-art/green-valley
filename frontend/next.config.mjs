@@ -22,6 +22,7 @@ const nextConfig = {
       { source: "/api/visit", destination: `${backend}/api/visit` },
       { source: "/api/plan-request", destination: `${backend}/api/plan-request` },
       { source: "/files/:id", destination: `${backend}/files/:id` },
+      { source: "/photos/:id", destination: `${backend}/photos/:id` },
       { source: "/stream/:id/:path*", destination: `${backend}/stream/:id/:path*` },
     ];
   },

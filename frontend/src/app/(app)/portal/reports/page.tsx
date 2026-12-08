@@ -1,7 +1,6 @@
-import { requireUser } from "@/lib/auth";
-import DocList from "@/components/DocList";
+import { redirect } from "next/navigation";
 
-export default async function Page() {
-  await requireUser(["investor"]);
-  return <DocList kind="report" title="Reporting center" label="REPORTS" />;
+/** Reports now live on the Documents tab (old links keep working). */
+export default function Page() {
+  redirect("/portal/documents");
 }
