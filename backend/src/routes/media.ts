@@ -30,6 +30,29 @@ mediaRoutes.get("/files/:id", async (req, res) => {
   res.send(data);
 });
 
+// Cattle photos: the animal's owner, staff and admins only. Same "not found" answer for missing and "not yours".
+mediaRoutes.get("/photos/:id", async (req, res) => {
+  const user = await getUser(req);
+  if (!user) return void res.status(401).send("Unauthorized");
+
+  const photo = await db.get("cattle_photos", String(req.params.id));
+  const animal = photo && (await db.get("cattle", photo.cattle_id));
+  const allowed = animal && (user.role !== "investor" || animal.user_id === user.id);
+  if (!photo || !allowed) return void res.status(404).send("Not found");
+
+  let data: Buffer;
+  try { data = await readStored(photo.stored_name); } catch { return void res.status(404).send("Not found"); }
+  res.set({
+    "Content-Type": photo.mime,
+    "Content-Length": String(data.length),
+    "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(photo.file_name)}`,
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "sandbox; default-src 'none'",
+    "Cache-Control": "private, max-age=3600",
+  });
+  res.send(data);
+});
+
 // Authenticated pass-through to the camera gateway (MediaMTX / go2rtc / NVR HLS).
 // The gateway address and any credentials stay on the server; the browser only ever sees /stream/<id>/...
 const TYPES: Record<string, string> = {

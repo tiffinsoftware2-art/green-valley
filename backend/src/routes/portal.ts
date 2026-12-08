@@ -45,6 +45,28 @@ portalRoutes.get("/documents", async (req, res) => {
   res.json({ documents: documents.map(({ stored_name: _s, ...d }) => d) });
 });
 
+/**
+ * The investor's own animals with all their records (weighings, daily feed/costs, photos, health).
+ * One call so every portal tab can work from the same data. Photos are fetched separately via /photos/:id.
+ */
+portalRoutes.get("/cattle", async (req, res) => {
+  const cattle = (await db.list("cattle", { user_id: req.user!.id })).sort((a, b) => String(a.tag).localeCompare(String(b.tag)));
+  const per = await Promise.all(cattle.map(async ({ id: cattle_id }) => {
+    const [weights, logs, photos, health] = await Promise.all([
+      db.list("cattle_weights", { cattle_id }), db.list("cattle_logs", { cattle_id }),
+      db.list("cattle_photos", { cattle_id }), db.list("cattle_health", { cattle_id }),
+    ]);
+    return { weights, logs, health, photos: photos.map(({ stored_name: _s, uploaded_by: _u, ...p }) => p) };
+  }));
+  res.json({
+    cattle,
+    weights: per.flatMap((p) => p.weights),
+    logs: per.flatMap((p) => p.logs),
+    photos: per.flatMap((p) => p.photos),
+    health: per.flatMap((p) => p.health),
+  });
+});
+
 /** Active cameras (the stream address stays on the server). Opening this page is recorded in the audit log. */
 portalRoutes.get("/cameras", async (req, res) => {
   const cams = (await db.list("cameras", { active: true })).sort((a, b) => a.sort_order - b.sort_order);

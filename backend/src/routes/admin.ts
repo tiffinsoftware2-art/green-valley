@@ -11,6 +11,7 @@ import { planKeys } from "../plans";
 import { clearSetting, getSetting, setSetting } from "../settings";
 import { parsePublicVideo } from "../video";
 import { bodyOf, firstIssue, isOn } from "../util";
+import { deleteCattlePhotoFiles } from "./cattle";
 
 /** Admin panel API. Staff may use the shared sections; everything else is admin only. */
 export const adminRoutes = Router();
@@ -145,7 +146,7 @@ adminRoutes.post("/users/:id/toggle-active", adminOnly, async (req, res) => {
 });
 
 /**
- * Permanently deletes an investor: their login, investments, support tickets and personal documents
+ * Permanently deletes an investor: their login, investments, support tickets, personal documents and cattle records
  * (including the stored files). Shared documents (visible to all investors) are kept.
  */
 adminRoutes.delete("/investors/:id", adminOnly, async (req, res) => {
@@ -153,7 +154,9 @@ adminRoutes.delete("/investors/:id", adminOnly, async (req, res) => {
   const row = await db.get("users", id);
   if (!row || row.role !== "investor") return void res.json({ ok: true }); // never delete admin/staff accounts from here
   const docs = await db.list("documents", { user_id: id });
-  await db.remove("users", id); // foreign keys cascade to credentials, investments, tickets, documents
+  const cattle = await db.list("cattle", { user_id: id });
+  await deleteCattlePhotoFiles(cattle.map((c) => c.id));
+  await db.remove("users", id); // foreign keys cascade to credentials, investments, tickets, documents, cattle (+ their records)
   for (const d of docs) await deleteStored(d.stored_name);
   await db.insert("audit_log", { user_id: req.user!.id, action: "delete_investor", target: `${row.email} (${row.name})` });
   res.json({ ok: true });
